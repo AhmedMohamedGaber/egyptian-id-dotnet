@@ -1,26 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net8.0</TargetFrameworks>
-    <CheckEolTargetFramework>false</CheckEolTargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>EgyptianId</PackageId>
-    <Version>1.2.0</Version>
-    <Authors>Ahmed Mohamed Gaber</Authors>
     <Description>Offline validation and parsing of the 14-digit Egyptian national ID number (الرقم القومي): birth date, gender and governorate. Accepts Arabic-Indic digits.</Description>
     <PackageTags>egypt;national-id;validation;arabic;mena;dotnet</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</PackageProjectUrl>
-    <PackageReleaseNotes>1.2.0: System.Text.Json converter registered on NationalIdInfo (round-trips as the 14-digit string), NationalIdInfo.TryParse for minimal API binding. New integration packages: EgyptianId.AspNetCore (model binding) and EgyptianId.FluentValidation (IsValidEgyptianNationalId rule).</PackageReleaseNotes>
-    <RepositoryType>git</RepositoryType>
-    <DebugType>embedded</DebugType>
-    <Deterministic>true</Deterministic>
-    <RepositoryUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</RepositoryUrl>
+    <PackageReleaseNotes>2.0.0: BREAKING — Gender is now Unknown=0, Male=1, Female=2 and Governorate has an explicit Unknown=0; targets .NET 8 and .NET 10 (dropped .NET 6); the default reference date is today in Egypt (Africa/Cairo); NationalIdInfo exposes the unvalidated CheckDigit; Mask fully masks short inputs; Normalize ignores all whitespace and Unicode format characters; the generator rejects future birth dates; FluentValidation is now 12.x.</PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/../../assets/icon.png')">
