@@ -7,9 +7,24 @@ namespace EgyptianId.AspNetCore;
 /// Empty values bind to null so <c>[Required]</c> keeps its usual meaning.
 /// Invalid values add a model-state error naming the exact reason, and with
 /// <c>[ApiController]</c> the client automatically gets a 400 response.
+/// When several values are supplied for the same key, the first value wins.
 /// </summary>
 public sealed class NationalIdInfoModelBinder : IModelBinder
 {
+    private readonly DateOnly? _today;
+
+    /// <summary>Creates a binder using today in Egypt as the reference date.</summary>
+    public NationalIdInfoModelBinder()
+    {
+    }
+
+    /// <summary>Creates a binder using an explicit reference date for the future-birth check.</summary>
+    /// <param name="today">Reference date. Null means today in Egypt.</param>
+    public NationalIdInfoModelBinder(DateOnly? today)
+    {
+        _today = today;
+    }
+
     /// <inheritdoc />
     public Task BindModelAsync(ModelBindingContext bindingContext)
     {
@@ -30,7 +45,7 @@ public sealed class NationalIdInfoModelBinder : IModelBinder
             return Task.CompletedTask;
         }
 
-        var result = NationalIdValidator.Validate(value);
+        var result = NationalIdValidator.Validate(value, _today);
         if (result.Info is { } info)
         {
             bindingContext.Result = ModelBindingResult.Success(info);
@@ -49,7 +64,8 @@ public sealed class NationalIdInfoModelBinder : IModelBinder
 
     private static string Describe(NationalIdError error) => error switch
     {
-        NationalIdError.NonDigit => "digits only, please",
+        NationalIdError.Empty => "no value was provided",
+        NationalIdError.NonDigit => "digits only",
         NationalIdError.InvalidLength => "exactly 14 digits",
         NationalIdError.InvalidCentury => "the first digit must be 2 or 3",
         NationalIdError.InvalidBirthDate => "the birth date is not a real calendar date",
