@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.0] - 2026-12-02
 
+Prerelease builds are published as `2.0.0-rc.N` (tag `v2.0.0-rc.N`); the version
+is `VersionPrefix` in `Directory.Build.props` plus the tag's suffix.
+
+See [MIGRATION.md](MIGRATION.md) for upgrade steps from 1.x.
+
 ### Breaking changes
 
 - **Targets:** .NET 6 is dropped. All three packages now target .NET 8 and .NET 10
