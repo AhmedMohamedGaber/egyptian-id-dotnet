@@ -10,6 +10,20 @@ namespace EgyptianId;
 /// </summary>
 public sealed class NationalIdInfoJsonConverter : JsonConverter<NationalIdInfo>
 {
+    private readonly DateOnly? _today;
+
+    /// <summary>Creates a converter using today in Egypt as the reference date.</summary>
+    public NationalIdInfoJsonConverter()
+    {
+    }
+
+    /// <summary>Creates a converter using an explicit reference date for the future-birth check.</summary>
+    /// <param name="today">Reference date. Null means today in Egypt.</param>
+    public NationalIdInfoJsonConverter(DateOnly? today)
+    {
+        _today = today;
+    }
+
     /// <inheritdoc />
     public override NationalIdInfo? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
@@ -23,7 +37,7 @@ public sealed class NationalIdInfoJsonConverter : JsonConverter<NationalIdInfo>
             throw new JsonException("An Egyptian national ID must be a JSON string containing the 14-digit number.");
         }
 
-        var result = NationalIdValidator.Validate(reader.GetString());
+        var result = NationalIdValidator.Validate(reader.GetString(), _today);
         return result.Info ?? throw new JsonException($"The value is not a valid Egyptian national ID number ({result.Error}).");
     }
 
