@@ -16,16 +16,33 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
 
-      - name: Restore package icon
-        run: base64 -d assets/icon.base64 > assets/icon.png
+      - name: Resolve version from tag
+        id: version
+        run: |
+          PREFIX=$(grep -oP '(?<=<VersionPrefix>)[^<]+' Directory.Build.props | head -1)
+          SUFFIX=""
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "::error::Publishing is only allowed from a version tag (v*). This run is on '$GITHUB_REF'. Run the workflow on a tag such as v2.0.0 or v2.0.0-rc.1."
+            exit 1
+          fi
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          TAG_PREFIX="${TAG_VERSION%%-*}"
+          if [[ "$TAG_VERSION" == *-* ]]; then SUFFIX="${TAG_VERSION#*-}"; fi
+          echo "Tag version: $TAG_VERSION (prefix $TAG_PREFIX, suffix '$SUFFIX')"
+          echo "VersionPrefix in Directory.Build.props: $PREFIX"
+          if [ "$TAG_PREFIX" != "$PREFIX" ]; then
+            echo "::error::Tag v$TAG_VERSION does not match VersionPrefix $PREFIX in Directory.Build.props. Fix the tag or the version before publishing."
+            exit 1
+          fi
+          echo "suffix=$SUFFIX" >> "$GITHUB_OUTPUT"
 
       - name: Test
         run: dotnet test EgyptianId.sln --configuration Release
 
-      - name: Pack (versions come from each csproj)
-        run: dotnet pack EgyptianId.sln --configuration Release --output artifacts
+      - name: Pack (version = VersionPrefix from Directory.Build.props, plus the tag's prerelease suffix if any)
+        run: dotnet pack EgyptianId.sln --configuration Release --output artifacts -p:VersionSuffix="${{ steps.version.outputs.suffix }}"
 
       - name: NuGet login (OIDC to temporary API key)
         uses: NuGet/login@v1
