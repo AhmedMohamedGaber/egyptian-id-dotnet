@@ -24,7 +24,7 @@ public static class NationalIdFormatter
             return new string(maskChar, n.Length);
         }
 
-        return new string(maskChar, n.Length - visible) + n.Substring(n.Length - visible);
+        return string.Concat(new string(maskChar, n.Length - visible), n.AsSpan(n.Length - visible));
     }
 
     /// <summary>Groups a 14-digit number by field: C YYMMDD GG SSSS K. Other lengths are returned normalized.</summary>
