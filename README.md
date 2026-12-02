@@ -11,6 +11,8 @@ Offline validation and parsing of the 14-digit Egyptian national ID number (ال
 
 Give it a number. Get back the birth date, gender and governorate, or the exact reason it was rejected. No network calls, no dependencies.
 
+> **Upgrading from 1.x?** 2.0 is a breaking release: .NET 6 is dropped, `Gender` and `Governorate` gain `Unknown = 0`, the FluentValidation rule no longer reports empty values, and the default "today" is now Cairo time instead of UTC. See [MIGRATION.md](MIGRATION.md).
+
 ## Packages
 
 | Package | NuGet | What it adds |
