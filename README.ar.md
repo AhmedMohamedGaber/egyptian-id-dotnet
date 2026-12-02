@@ -13,6 +13,8 @@
 
 أعطها الرقم، وتحصل على تاريخ الميلاد والنوع والمحافظة، أو السبب الدقيق للرفض. بدون اتصالات شبكية وبدون أي اعتماديات.
 
+> **الترقية من 1.x؟** الإصدار 2.0 فيه تغييرات كاسرة: توقف دعم .NET 6، وأصبح لـ `Gender` و`Governorate` قيمة `Unknown = 0`، وقاعدة FluentValidation لم تعد تبلّغ عن القيم الفارغة، والتاريخ الافتراضي لـ "اليوم" صار بتوقيت القاهرة بدل UTC. التفاصيل في [MIGRATION.md](MIGRATION.md) (بالإنجليزية).
+
 ## الحزم
 
 | الحزمة | NuGet | ماذا تضيف |
@@ -21,7 +23,7 @@
 | [EgyptianId.AspNetCore](https://www.nuget.org/packages/EgyptianId.AspNetCore) | [![NuGet](https://img.shields.io/nuget/v/EgyptianId.AspNetCore.svg)](https://www.nuget.org/packages/EgyptianId.AspNetCore) | ربط النماذج في ASP.NET Core: اربط قيمة الطلب مباشرة بكائن `NationalIdInfo` بعد فكّ ترميزه. |
 | [EgyptianId.FluentValidation](https://www.nuget.org/packages/EgyptianId.FluentValidation) | [![NuGet](https://img.shields.io/nuget/v/EgyptianId.FluentValidation.svg)](https://www.nuget.org/packages/EgyptianId.FluentValidation) | قاعدة `IsValidEgyptianNationalId()` مع رسالة دقيقة ورمز خطأ برمجي لكل سبب رفض. |
 
-الحزم الثلاث تدعم .NET 6 و .NET 8.
+الحزم الثلاث تدعم .NET 8 و .NET 10.
 
 ## التثبيت
 
@@ -158,6 +160,20 @@ var seeded = NationalIdGenerator.Generate(new Random(42), Gender.Female, Governo
 ## الحدود
 
 - لا توجد خوارزمية رسمية منشورة لرقم التحقق، لذا لا تتحقق المكتبة منه. الرقم الذي يجتاز هنا بنيته سليمة، وهذا ليس إثباتًا أنه صادر لشخص فعلي.
+
+### لماذا لا نتحقق من الرقم 14؟
+
+لا توجد خوارزمية رسمية منشورة لرقم التحقق (الرقم 14). الخوارزميات المجتمعية
+من نوع Mod-11 غير موثّقة: جرّبنا واحدة على الرقم المثال `29902140100115`
+وأعطت رقم تحقق مختلفًا عن الرقم الحقيقي، فتنفيذها سيرفض أرقامًا حقيقية.
+حتى يظهر مصدر رسمي، الرقم 14 معروض في `NationalIdInfo.CheckDigit` للعرض
+فقط ولا يُتحقق منه أبدًا. إذا عرفت مصدرًا رسميًا، افتح مشكلة في
+<https://github.com/AhmedMohamedGaber/egyptian-id-dotnet/issues>.
+
+- التاريخ المرجعي الافتراضي لفحص تاريخ الميلاد المستقبلي هو **اليوم في مصر
+  (Africa/Cairo)** وليس UTC، فالمولود «اليوم» في القاهرة لا يُرفض قرب منتصف
+  الليل. مرّر `today` صراحة إلى `Validate` (أو إلى محوّل JSON / ربط النماذج)
+  عندما يكون «اليوم» معرّفًا في منطقة زمنية أخرى.
 - لا تستخدم المكتبة كتحقق من الهوية. استخدمها لالتقاط أخطاء الكتابة مبكرًا في النماذج والاستيراد.
 - عامل أرقام الهوية كبيانات شخصية، واحجبها في السجلات.
 

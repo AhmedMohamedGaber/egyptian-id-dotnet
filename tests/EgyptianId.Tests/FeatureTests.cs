@@ -157,6 +157,29 @@ public class FeatureTests
     }
 
     [Fact]
+    public void Attribute_accepts_an_already_decoded_info_value()
+    {
+        var attribute = new EgyptianNationalIdAttribute();
+        var info = NationalIdValidator.Parse(Sample, Today);
+
+        Assert.True(attribute.IsValid(info));
+    }
+
+    [Fact]
+    public void Attribute_validation_result_names_the_rejection_reason()
+    {
+        var attribute = new EgyptianNationalIdAttribute();
+        var person = new Person { NationalId = "123" };
+        var context = new ValidationContext(person) { MemberName = nameof(Person.NationalId) };
+
+        var result = attribute.GetValidationResult(person.NationalId, context);
+
+        Assert.NotNull(result);
+        Assert.Contains("InvalidLength", result!.ErrorMessage);
+        Assert.Contains(nameof(Person.NationalId), result.ErrorMessage);
+    }
+
+    [Fact]
     public void Attribute_works_with_the_framework_validator()
     {
         var bad = new Person { NationalId = "123" };

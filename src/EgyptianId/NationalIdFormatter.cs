@@ -5,12 +5,26 @@ namespace EgyptianId;
 /// <summary>Formatting helpers for national ID numbers.</summary>
 public static class NationalIdFormatter
 {
-    /// <summary>Hides all but the last <paramref name="visibleDigits"/> digits. Safe for logs and UI.</summary>
+    /// <summary>
+    /// Hides all but the last <paramref name="visibleDigits"/> digits. Safe for logs and UI.
+    /// When the input is shorter than the visible count, the whole value is masked
+    /// instead of being returned in the clear.
+    /// </summary>
     public static string Mask(string? number, int visibleDigits = 4, char maskChar = '*')
     {
         var n = NationalIdValidator.Normalize(number);
+        if (n.Length == 0)
+        {
+            return string.Empty;
+        }
+
         var visible = Math.Clamp(visibleDigits, 0, n.Length);
-        return new string(maskChar, n.Length - visible) + n.Substring(n.Length - visible);
+        if (visible >= n.Length)
+        {
+            return new string(maskChar, n.Length);
+        }
+
+        return string.Concat(new string(maskChar, n.Length - visible), n.AsSpan(n.Length - visible));
     }
 
     /// <summary>Groups a 14-digit number by field: C YYMMDD GG SSSS K. Other lengths are returned normalized.</summary>

@@ -10,13 +10,39 @@ public class FluentValidationTests
     private sealed class Person
     {
         public string? NationalId { get; set; }
+        public NationalIdInfo? Decoded { get; set; }
     }
 
     private sealed class PersonValidator : AbstractValidator<Person>
     {
         public PersonValidator(bool allowNullOrEmpty = false)
         {
-            RuleFor(x => x.NationalId).IsValidEgyptianNationalId(allowNullOrEmpty);
+            if (allowNullOrEmpty)
+            {
+                RuleFor(x => x.NationalId).IsValidEgyptianNationalId(allowNullOrEmpty);
+            }
+            else
+            {
+                // v2: the rule skips null/empty, so NotEmpty owns the missing-value
+                // error and a mandatory field reports it exactly once.
+                RuleFor(x => x.NationalId).NotEmpty().IsValidEgyptianNationalId(allowNullOrEmpty);
+            }
+        }
+    }
+
+    private sealed class RuleOnlyValidator : AbstractValidator<Person>
+    {
+        public RuleOnlyValidator()
+        {
+            RuleFor(x => x.NationalId).IsValidEgyptianNationalId();
+        }
+    }
+
+    private sealed class DecodedValidator : AbstractValidator<Person>
+    {
+        public DecodedValidator()
+        {
+            RuleFor(x => x.Decoded).IsValidEgyptianNationalId();
         }
     }
 
@@ -55,13 +81,43 @@ public class FluentValidationTests
     }
 
     [Fact]
-    public void Null_and_empty_fail_by_default()
+    public void Null_and_empty_fail_by_default_with_exactly_one_error_each()
     {
         var validator = new PersonValidator();
 
-        Assert.False(validator.Validate(new Person { NationalId = null }).IsValid);
-        Assert.False(validator.Validate(new Person { NationalId = "" }).IsValid);
-        Assert.False(validator.Validate(new Person { NationalId = "   " }).IsValid);
+        foreach (var value in new string?[] { null, "", "   " })
+        {
+            var result = validator.Validate(new Person { NationalId = value });
+
+            Assert.False(result.IsValid);
+            Assert.Single(result.Errors);
+        }
+    }
+
+    [Fact]
+    public void The_rule_alone_skips_null_and_empty_and_leaves_them_to_NotEmpty()
+    {
+        var validator = new RuleOnlyValidator();
+
+        Assert.True(validator.Validate(new Person { NationalId = null }).IsValid);
+        Assert.True(validator.Validate(new Person { NationalId = "" }).IsValid);
+        Assert.False(validator.Validate(new Person { NationalId = "123" }).IsValid);
+    }
+
+    [Fact]
+    public void NationalIdInfo_typed_properties_are_supported()
+    {
+        var validator = new DecodedValidator();
+        var valid = NationalIdValidator.Parse(Valid);
+
+        Assert.True(validator.Validate(new Person { Decoded = valid }).IsValid);
+        Assert.True(validator.Validate(new Person { Decoded = null }).IsValid);
+
+        var invalid = new NationalIdInfo("123", new DateOnly(1999, 2, 14), Gender.Male, Governorate.Cairo);
+        var result = validator.Validate(new Person { Decoded = invalid });
+
+        Assert.False(result.IsValid);
+        Assert.Equal("InvalidLength", Assert.Single(result.Errors).ErrorCode);
     }
 
     [Fact]

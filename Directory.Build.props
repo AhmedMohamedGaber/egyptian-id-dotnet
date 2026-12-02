@@ -1,0 +1,23 @@
+<Project>
+  <!-- Central build properties for every project in this repo. -->
+  <PropertyGroup>
+    <!-- VersionPrefix + optional VersionSuffix (e.g. -p:VersionSuffix=rc.1) give 2.0.0-rc.1; the SDK joins them. -->
+    <VersionPrefix>2.0.0</VersionPrefix>
+    <Authors>Ahmed Mohamed Gaber</Authors>
+    <Company>Ahmed Mohamed Gaber</Company>
+    <Copyright>Copyright © Ahmed Mohamed Gaber</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</PackageProjectUrl>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+</Project>

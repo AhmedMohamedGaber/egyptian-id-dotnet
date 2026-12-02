@@ -1,5 +1,8 @@
 bin/
 obj/
 artifacts/
+coverage/
 .vs/
 *.user
+# Generated from assets/icon.base64 by Directory.Build.targets / CI; do not commit.
+assets/icon.png

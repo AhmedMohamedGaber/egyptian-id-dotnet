@@ -13,22 +13,32 @@ public static class EgyptianNationalIdRuleBuilderExtensions
     /// Arabic-Indic digits, spaces and hyphens are accepted and normalized first.
     /// The failure message names the exact reason and <see cref="ValidationFailure.ErrorCode"/>
     /// carries the <see cref="NationalIdError"/> name, so callers can localize or branch on it.
+    /// Null and empty values are skipped by this rule: pair it with <c>NotEmpty()</c>
+    /// when the field is mandatory, so a missing value is reported exactly once.
     /// </summary>
     /// <typeparam name="T">The type being validated.</typeparam>
     /// <param name="ruleBuilder">The rule builder for a string property.</param>
     /// <param name="allowNullOrEmpty">
-    /// When true, null and empty values pass. Leave it false and pair with
-    /// <c>NotEmpty()</c> when the field is mandatory, the usual FluentValidation style.
+    /// Kept for compatibility with v1. When true, null and empty values pass.
+    /// When false, null and empty values are still skipped by this rule and are
+    /// expected to be caught by <c>NotEmpty()</c> instead.
     /// </param>
     public static IRuleBuilderOptionsConditions<T, string?> IsValidEgyptianNationalId<T>(
         this IRuleBuilder<T, string?> ruleBuilder, bool allowNullOrEmpty = false)
     {
         ArgumentNullException.ThrowIfNull(ruleBuilder);
 
+        // Retained for source compatibility with v1 callers. Null and empty
+        // values are always skipped by this rule (see the summary above),
+        // whether or not allowNullOrEmpty was passed.
+        _ = allowNullOrEmpty;
+
         return ruleBuilder.Custom((value, context) =>
         {
-            if (allowNullOrEmpty && string.IsNullOrWhiteSpace(value))
+            if (string.IsNullOrWhiteSpace(value))
             {
+                // Deliberately no failure here: NotEmpty() owns the missing-value
+                // error, so a mandatory field reports it exactly once.
                 return;
             }
 
@@ -37,6 +47,36 @@ public static class EgyptianNationalIdRuleBuilderExtensions
             {
                 var message = MessageFor(result.Error).Replace("{PropertyName}", context.DisplayName, StringComparison.Ordinal);
                 context.AddFailure(new ValidationFailure(context.PropertyPath, message, value)
+                {
+                    ErrorCode = result.Error.ToString()
+                });
+            }
+        });
+    }
+
+    /// <summary>
+    /// Validates an already-decoded <see cref="NationalIdInfo"/> property.
+    /// Null values are skipped; pair with <c>NotEmpty()</c> when mandatory.
+    /// </summary>
+    /// <typeparam name="T">The type being validated.</typeparam>
+    /// <param name="ruleBuilder">The rule builder for a <see cref="NationalIdInfo"/> property.</param>
+    public static IRuleBuilderOptionsConditions<T, NationalIdInfo?> IsValidEgyptianNationalId<T>(
+        this IRuleBuilder<T, NationalIdInfo?> ruleBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(ruleBuilder);
+
+        return ruleBuilder.Custom((value, context) =>
+        {
+            if (value is null)
+            {
+                return;
+            }
+
+            var result = NationalIdValidator.Validate(value.Number);
+            if (!result.IsValid)
+            {
+                var message = MessageFor(result.Error).Replace("{PropertyName}", context.DisplayName, StringComparison.Ordinal);
+                context.AddFailure(new ValidationFailure(context.PropertyPath, message, value.Number)
                 {
                     ErrorCode = result.Error.ToString()
                 });

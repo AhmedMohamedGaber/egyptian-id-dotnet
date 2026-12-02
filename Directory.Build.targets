@@ -1,0 +1,22 @@
+<Project>
+  <!--
+    Restores the package icon from assets/icon.base64 when icon.png is not
+    present in the checkout (the PNG is binary and is generated, not stored).
+    The icon is also restored by CI, so a local `dotnet pack` no longer
+    produces a package with a silently missing icon.
+  -->
+  <Target Name="RestorePackageIcon"
+          BeforeTargets="BeforeBuild;GenerateNuspec"
+          Condition="!Exists('$(MSBuildThisFileDirectory)assets/icon.png') And Exists('$(MSBuildThisFileDirectory)assets/icon.base64')">
+    <Exec Command="base64 -d &quot;$(MSBuildThisFileDirectory)assets/icon.base64&quot; &gt; &quot;$(MSBuildThisFileDirectory)assets/icon.png&quot;"
+          Condition="'$(OS)' == 'Unix'" />
+    <Exec Command="powershell -NoProfile -NonInteractive -Command &quot;[IO.File]::WriteAllBytes('$(MSBuildThisFileDirectory)assets/icon.png', [Convert]::FromBase64String([IO.File]::ReadAllText('$(MSBuildThisFileDirectory)assets/icon.base64')))&quot;"
+          Condition="'$(OS)' != 'Unix'" />
+    <PropertyGroup>
+      <PackageIcon>icon.png</PackageIcon>
+    </PropertyGroup>
+    <ItemGroup>
+      <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="/" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,26 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net8.0</TargetFrameworks>
-    <CheckEolTargetFramework>false</CheckEolTargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
     <PackageId>EgyptianId.AspNetCore</PackageId>
-    <Version>1.0.1</Version>
-    <Authors>Ahmed Mohamed Gaber</Authors>
     <Description>ASP.NET Core integration for EgyptianId: bind the 14-digit Egyptian national ID number straight to a decoded NationalIdInfo in controllers and minimal APIs.</Description>
     <PackageTags>egypt;national-id;validation;aspnetcore;model-binding;dotnet</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</PackageProjectUrl>
-    <RepositoryType>git</RepositoryType>
-    <RepositoryUrl>https://github.com/AhmedMohamedGaber/egyptian-id-dotnet</RepositoryUrl>
-    <DebugType>embedded</DebugType>
-    <Deterministic>true</Deterministic>
-    <PackageReleaseNotes>1.0.1: package icon. No code changes.</PackageReleaseNotes>
+    <PackageReleaseNotes>2.0.0: BREAKING — targets .NET 8 and .NET 10 (dropped .NET 6); the model binder accepts an explicit reference date (AddEgyptianId(options, today)); the binder error for non-digits now reads "digits only".</PackageReleaseNotes>
   </PropertyGroup>
 
   <PropertyGroup Condition="Exists('$(MSBuildProjectDirectory)/../../assets/icon.png')">
@@ -34,7 +22,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../EgyptianId/EgyptianId.csproj" />
-    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>

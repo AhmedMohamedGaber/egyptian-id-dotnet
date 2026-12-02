@@ -11,6 +11,8 @@ Offline validation and parsing of the 14-digit Egyptian national ID number (ال
 
 Give it a number. Get back the birth date, gender and governorate, or the exact reason it was rejected. No network calls, no dependencies.
 
+> **Upgrading from 1.x?** 2.0 is a breaking release: .NET 6 is dropped, `Gender` and `Governorate` gain `Unknown = 0`, the FluentValidation rule no longer reports empty values, and the default "today" is now Cairo time instead of UTC. See [MIGRATION.md](MIGRATION.md).
+
 ## Packages
 
 | Package | NuGet | What it adds |
@@ -19,7 +21,7 @@ Give it a number. Get back the birth date, gender and governorate, or the exact 
 | [EgyptianId.AspNetCore](https://www.nuget.org/packages/EgyptianId.AspNetCore) | [![NuGet](https://img.shields.io/nuget/v/EgyptianId.AspNetCore.svg)](https://www.nuget.org/packages/EgyptianId.AspNetCore) | Model binding for controllers and minimal APIs: bind a request value straight to a decoded `NationalIdInfo`. |
 | [EgyptianId.FluentValidation](https://www.nuget.org/packages/EgyptianId.FluentValidation) | [![NuGet](https://img.shields.io/nuget/v/EgyptianId.FluentValidation.svg)](https://www.nuget.org/packages/EgyptianId.FluentValidation) | `IsValidEgyptianNationalId()` rule with a precise message and machine-readable error code per failure. |
 
-All three target .NET 6 and .NET 8.
+All three target .NET 8 and .NET 10.
 
 ## Install
 
@@ -156,27 +158,46 @@ These numbers are random. They are not issued to anyone.
 ## Limits
 
 - The check digit has no officially published algorithm, so this library does not validate it. A number that passes here has the right structure. It is not proof the number was issued to anyone.
+
+### Why digit 14 is not validated
+
+No official algorithm for the check digit (digit 14) is published. Community
+Mod-11 algorithms are unverified: one was tested against the example number
+`29902140100115` and produced a different check digit than the number actually
+carries, so implementing it would reject real numbers. Until an official
+source is found, digit 14 is exposed as `NationalIdInfo.CheckDigit` for
+display only and is never validated. If you know an official source, please
+open an issue at <https://github.com/AhmedMohamedGaber/egyptian-id-dotnet/issues>.
+
+- The default reference date for the future-birth check is **today in Egypt
+  (Africa/Cairo)**, not UTC, so a person born "today" in Cairo is never
+  rejected just because it is still yesterday in UTC. Pass an explicit `today`
+  to `Validate` (or to the JSON converter / model binder) when your "today"
+  is defined in another time zone.
 - Do not use this as identity verification. Use it to catch typos early in forms and imports.
 - Treat national ID numbers as personal data. Mask them in logs.
 
 ## API
 
-- `NationalIdValidator.Validate(string?, DateOnly? today = null)` returns `NationalIdResult` (`IsValid`, `Error`, `Info`).
-- `NationalIdValidator.IsValid`, `TryParse`, `Parse` (throws `FormatException`), `Normalize`.
-- `NationalIdInfo`: `Number`, `BirthDate`, `Gender`, `BirthGovernorate`, `Age`, `AgeOn(DateOnly)`, `IsAdult(DateOnly?)`, `Masked`, `Formatted`, plus `NationalIdInfo.TryParse` for minimal API binding.
+- `NationalIdValidator.Validate(string?, DateOnly? today = null)` returns `NationalIdResult` (`IsValid`, `Error`, `Info`). The default `today` is today in Egypt (Africa/Cairo); see `NationalIdValidator.TodayInEgypt()`.
+- `NationalIdValidator.IsValid`, `TryParse`, `Parse` (throws `FormatException`), `Normalize`, `TodayInEgypt`.
+- `NationalIdInfo`: `Number`, `BirthDate`, `Gender`, `BirthGovernorate`, `CheckDigit` (digit 14, exposed only — not validated), `Age`, `AgeOn(DateOnly)`, `IsAdult(DateOnly?)`, `Masked`, `Formatted`, plus `NationalIdInfo.TryParse` for minimal API binding.
 - `Governorate.ArabicName()`, `Governorate.EnglishName()`.
 - `NationalIdFormatter.Mask`, `Format`, `ToArabicIndicDigits`.
 - `NationalIdGenerator.Generate`.
 - `EgyptianNationalIdAttribute`.
 - `NationalIdInfoJsonConverter` (already registered on `NationalIdInfo`).
 - `EgyptianId.AspNetCore`: `NationalIdInfoModelBinder`, `NationalIdInfoModelBinderProvider`, `MvcOptions.AddEgyptianId()`.
-- `EgyptianId.FluentValidation`: `IsValidEgyptianNationalId(allowNullOrEmpty: false)`.
+- `EgyptianId.FluentValidation`: `IsValidEgyptianNationalId(allowNullOrEmpty: false)` — pair with `NotEmpty()` for mandatory fields; the rule itself skips null/empty values. Also available for `NationalIdInfo`-typed properties.
 
 ## Build and test
 
 ```bash
 dotnet test EgyptianId.sln
 ```
+
+See [CHANGELOG.md](CHANGELOG.md) for the v2.0.0 breaking changes, and
+[CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
 
 ## Contributing
 

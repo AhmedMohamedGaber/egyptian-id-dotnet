@@ -3,6 +3,8 @@ namespace EgyptianId;
 /// <summary>Governorate of birth registration (digits 8 and 9 of the national ID).</summary>
 public enum Governorate : byte
 {
+    /// <summary>Not specified. Never produced by the validator; the default value.</summary>
+    Unknown = 0,
     /// <summary>Cairo (code 01).</summary>
     Cairo = 1,
     /// <summary>Alexandria (code 02).</summary>
@@ -67,13 +69,42 @@ public static class GovernorateExtensions
     /// <summary>Returns the English display name, for example "Kafr El Sheikh".</summary>
     public static string EnglishName(this Governorate governorate) => governorate switch
     {
+        Governorate.Unknown => "Unknown",
+        Governorate.Cairo => "Cairo",
+        Governorate.Alexandria => "Alexandria",
+        Governorate.PortSaid => "Port Said",
+        Governorate.Suez => "Suez",
+        Governorate.Damietta => "Damietta",
+        Governorate.Dakahlia => "Dakahlia",
+        Governorate.Sharqia => "Sharqia",
+        Governorate.Qalyubia => "Qalyubia",
+        Governorate.KafrElSheikh => "Kafr El Sheikh",
+        Governorate.Gharbia => "Gharbia",
+        Governorate.Monufia => "Monufia",
+        Governorate.Beheira => "Beheira",
+        Governorate.Ismailia => "Ismailia",
+        Governorate.Giza => "Giza",
+        Governorate.BeniSuef => "Beni Suef",
+        Governorate.Faiyum => "Faiyum",
+        Governorate.Minya => "Minya",
+        Governorate.Asyut => "Asyut",
+        Governorate.Sohag => "Sohag",
+        Governorate.Qena => "Qena",
+        Governorate.Aswan => "Aswan",
+        Governorate.Luxor => "Luxor",
+        Governorate.RedSea => "Red Sea",
+        Governorate.NewValley => "New Valley",
+        Governorate.Matruh => "Matruh",
+        Governorate.NorthSinai => "North Sinai",
+        Governorate.SouthSinai => "South Sinai",
         Governorate.OutsideRepublic => "Outside Egypt",
-        _ => System.Text.RegularExpressions.Regex.Replace(governorate.ToString(), "(?<=[a-z])(?=[A-Z])", " ")
+        _ => governorate.ToString()
     };
 
     /// <summary>Returns the Arabic name of the governorate.</summary>
     public static string ArabicName(this Governorate governorate) => governorate switch
     {
+        Governorate.Unknown => "غير معروف",
         Governorate.Cairo => "القاهرة",
         Governorate.Alexandria => "الإسكندرية",
         Governorate.PortSaid => "بورسعيد",

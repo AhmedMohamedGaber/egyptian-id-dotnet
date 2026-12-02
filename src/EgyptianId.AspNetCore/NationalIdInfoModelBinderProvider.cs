@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Binders;
 
 namespace EgyptianId.AspNetCore;
 
@@ -9,13 +8,27 @@ namespace EgyptianId.AspNetCore;
 /// </summary>
 public sealed class NationalIdInfoModelBinderProvider : IModelBinderProvider
 {
+    private readonly DateOnly? _today;
+
+    /// <summary>Creates a provider using today in Egypt as the reference date.</summary>
+    public NationalIdInfoModelBinderProvider()
+    {
+    }
+
+    /// <summary>Creates a provider using an explicit reference date for the future-birth check.</summary>
+    /// <param name="today">Reference date. Null means today in Egypt.</param>
+    public NationalIdInfoModelBinderProvider(DateOnly? today)
+    {
+        _today = today;
+    }
+
     /// <inheritdoc />
     public IModelBinder? GetBinder(ModelBinderProviderContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         return context.Metadata.ModelType == typeof(NationalIdInfo)
-            ? new BinderTypeModelBinder(typeof(NationalIdInfoModelBinder))
+            ? new NationalIdInfoModelBinder(_today)
             : null;
     }
 }
